@@ -381,3 +381,5 @@ nav.tabs a[aria-current="page"] { color: var(--accent); }
 .plogo-name { font: 800 1em var(--font-display), sans-serif; letter-spacing: -.02em; color: var(--partner, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plogo-name.serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: 0; }
 .plogo-sub { font: 700 1em var(--font-display), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.pband .pby { white-space: nowrap; }
+@media (max-width: 420px) { .pband .pby { display: none; } }
