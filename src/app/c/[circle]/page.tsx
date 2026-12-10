@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PartnerUpdates from "@/components/PartnerUpdates";
 import { getCircle } from "@/lib/data";
 import HomeLogo from "@/components/HomeLogo";
 import {
@@ -103,9 +104,11 @@ async function FamilyHome({ ctx, sp }: { ctx: Ctx; sp: Record<string, string> })
   const nudge = load7.length > 1 && load7[0].n >= 3 && load7[0].n >= 2 * Math.max(1, load7[1].n);
   const me = members.find((m) => m.user_id === user.id);
 
+  const partnerBlock = circle.org_id ? <PartnerUpdates supabase={supabase} orgId={circle.org_id} base={`/c/${circle.id}`} /> : null;
   return (
     <main className="page">
       <Header title="Home" sub={`${circle.person_name} · ${longDate(t)}`} initial={(me?.profiles?.display_name || "?")[0]} />
+      {partnerBlock}
       {d.circles.length > 1 && (
         <div className="circles">
           {d.circles.map((c) => <Link key={c.id} href={`/c/${c.id}`} className="cchip" aria-current={c.id === circle.id}><b>{c.preferred_name}</b></Link>)}

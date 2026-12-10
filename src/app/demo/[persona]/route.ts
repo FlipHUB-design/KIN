@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DEMO_ENABLED, PERSONAS, demoEmail, ensureDemo, isKidsPersona, type Persona } from "@/lib/demo";
+import { DEMO_ENABLED, PERSONAS, demoEmail, ensureDemo, isKidsPersona, isPartnerPersona, type Persona } from "@/lib/demo";
 
 // Signs the visitor in as a demo persona with a one-time token made on the
 // server. No password is used or shown.
@@ -28,5 +28,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ pers
   await supabase.auth.signOut({ scope: "local" });
   const v = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: data.properties.hashed_token });
   if (v.error) return fail("Couldn't sign you in to the demo.");
+  if (isPartnerPersona(persona as Persona)) return NextResponse.redirect(new URL(`/partner`, req.url));
   return NextResponse.redirect(new URL(`/c/${isKidsPersona(persona as Persona) ? circles.kids : circles.care}`, req.url));
 }

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import PartnerMark from "@/components/PartnerMark";
+import type { Org } from "@/lib/partners";
 import { getCircle } from "@/lib/data";
 import { canEdit, isInner } from "@/lib/kin";
 import { Header } from "@/components/ui";
@@ -6,7 +8,7 @@ import { helpfulOn } from "@/lib/helpful-server";
 
 export default async function More({ params }: { params: Promise<{ circle: string }> }) {
   const { circle: id } = await params;
-  const { circle, role, me } = await getCircle(id);
+  const { circle, role, me, supabase } = await getCircle(id);
   const kids = circle.kind === "children";
   const parent = canEdit(role);
   const helpful = parent && (await helpfulOn());
@@ -62,6 +64,8 @@ export default async function More({ params }: { params: Promise<{ circle: strin
       ["audit", "Access log", "Access changes, personal details and document views", role === "admin"],
     ]],
   ];
+  const { data: pdata } = circle.org_id ? await supabase.from("organisations").select("name, brand").eq("id", circle.org_id).maybeSingle() : { data: null };
+  const partner = pdata as Pick<Org, "name" | "brand"> | null;
   const href = (k: string) => (k.startsWith("../") ? `/c/${id}/${k.slice(3)}` : `/c/${id}/more/${k}`);
   const Row = ({ k, l, s }: { k: string; l: string; s: string }) => (
     <Link href={k.startsWith("/") ? k : href(k)} className="item"><span className="main"><span className="t">{l}</span><span className="s">{s}</span></span><span className="muted">›</span></Link>
@@ -72,6 +76,12 @@ export default async function More({ params }: { params: Promise<{ circle: strin
       <Link href={href("emergency")} className="card item emergency-link">
         <span className="main"><span className="t">Emergency information</span><span className="s">{kids ? "999, NHS 111, allergies and who to call" : "999, NHS 111 and details for responders"}</span></span><span>›</span>
       </Link>
+      {partner && (
+        <Link href={`/c/${id}/updates`} className="card item">
+          <PartnerMark org={partner} size={40} />
+          <span className="main"><span className="t">{partner.name} updates</span><span className="s">News, events and closures{circle.org_ref ? ` · ${circle.org_ref}` : ""}</span></span><span className="muted">›</span>
+        </Link>
+      )}
       {groups.map(([title, list]) => {
         const shown = list.filter((i) => i[3]);
         if (!shown.length) return null;

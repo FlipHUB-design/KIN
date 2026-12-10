@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/", "/login", "/signup", "/auth", "/invite", "/forgot", "/privacy", "/demo", "/api/cron", "/manifest.webmanifest", "/screen", "/api/ical", "/api/inbound", "/waitlist", "/og-waitlist.png"];
+const PUBLIC = ["/", "/join", "/login", "/signup", "/auth", "/invite", "/forgot", "/privacy", "/demo", "/api/cron", "/manifest.webmanifest", "/screen", "/api/ical", "/api/inbound", "/waitlist", "/og-waitlist.png"];
 // Machine-to-machine routes check their own secret or token: no sign-in work needed
 const SKIP = ["/api/cron", "/api/ical", "/api/inbound", "/manifest.webmanifest", "/og-waitlist.png"];
 const under = (path: string, p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));

@@ -7,6 +7,8 @@ export type Recurrence = "none" | "daily" | "weekly" | "fortnightly" | "monthly"
 export type Kind = "care" | "children";
 export type Circle = {
   id: string;
+  org_id?: string | null;
+  org_ref?: string | null;
   person_name: string;
   preferred_name: string;
   checkin_by: string | null;

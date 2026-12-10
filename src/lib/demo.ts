@@ -28,10 +28,14 @@ export const PERSONAS = {
   kelly: { name: "Kelly Brooks", phone: "07700 900801", blurb: "Childminder. Sees her pick-ups, which home to drop off at, and allergies.", role: "Childminder" },
   ruby: { name: "Ruby Carter", phone: "07700 900814", blurb: "Age 13. Her own simple view: where she's sleeping, what to pack, what's on.", role: "Young person" },
   priya: { name: "Priya Shah", phone: "07700 900803", blurb: "Dan's partner.", role: "Step-parent" },
+  grace: { name: "Grace Mensah", phone: "07700 900901", blurb: "Manager at Willow Grange Retirement Village. Sees how many families use the app and sends them updates, with Willow Grange's own branding.", role: "Partner: retirement village" },
+  sam: { name: "Sam Okoro", phone: "07700 900902", blurb: "Manager at Little Acorns Nursery. Posts closures and events to every family, and sees the nursery's share of subscriptions.", role: "Partner: nursery" },
 } as const;
 export type Persona = keyof typeof PERSONAS;
 export const PICKABLE: Persona[] = ["sarah", "anthony", "lucy", "helen", "margaret"];
 export const KIDS_PICKABLE: Persona[] = ["leah", "dan", "jean", "kelly", "ruby"];
+export const PARTNER_PICKABLE: Persona[] = ["grace", "sam"];
+export const isPartnerPersona = (p: Persona) => (PARTNER_PICKABLE as string[]).includes(p);
 export const isKidsPersona = (p: Persona) => (KIDS_PICKABLE as string[]).includes(p) || p === "priya";
 export const demoEmail = (p: Persona) => `${p}.demo@kin-demo.example.com`;
 
@@ -96,13 +100,14 @@ async function prepareDemo(admin: Admin, force: boolean): Promise<{ care: string
   const ids = await ensureUsers(admin);
   const { data: s } = await admin.auth.admin.getUserById(ids.sarah);
   const meta = (s.user?.user_metadata || {}) as { demo_seeded_on?: string; demo_circle?: string; demo_kids_circle?: string; demo_version?: number };
-  if (!force && meta.demo_seeded_on === today() && meta.demo_circle && meta.demo_kids_circle && meta.demo_version === 5) {
+  if (!force && meta.demo_seeded_on === today() && meta.demo_circle && meta.demo_kids_circle && meta.demo_version === 6) {
     const { data: still } = await admin.from("care_circles").select("id").in("id", [meta.demo_circle, meta.demo_kids_circle]);
     if (still?.length === 2) return { care: meta.demo_circle, kids: meta.demo_kids_circle };
   }
   const care = await seed(admin, ids);
   const kids = await seedKids(admin, ids);
-  await admin.auth.admin.updateUserById(ids.sarah, { user_metadata: { ...meta, demo_seeded_on: today(), demo_circle: care, demo_kids_circle: kids, demo_version: 5 } });
+  try { await seedPartners(admin, ids, care, kids); } catch (e) { console.warn("demo: partners skipped", e); }
+  await admin.auth.admin.updateUserById(ids.sarah, { user_metadata: { ...meta, demo_seeded_on: today(), demo_circle: care, demo_kids_circle: kids, demo_version: 6 } });
   return { care, kids };
 }
 
@@ -561,4 +566,72 @@ async function seedKids(admin: Admin, U: Record<Persona, string>) {
     { circle_id: K, actor: U.leah, action: "invitation.create", detail: { role: "helper" }, created_at: ts(-90, "18:00") },
   ]);
   return K;
+}
+
+// ---------------------------------------------------------------- partners
+const fam = (name: string, ref: string, people: number, active: number, plan: "Free" | "Family" | "Premium", joined: number) => ({ name, ref, people, active_days_ago: active, plan, joined_days_ago: joined });
+
+/** Two made-up partners: a retirement village (the Hales) and a nursery (the Carters), each with its own branding. */
+async function seedPartners(admin: Admin, U: Record<Persona, string>, care: string, kids: string) {
+  const t = today();
+  const D = (n: number) => addDays(t, n);
+  const orgs = [
+    {
+      slug: "willow-grange", name: "Willow Grange Retirement Village", sector: "retirement", model: "licence", licence_pence: 600, setup_fee_pence: 150000, revenue_share: 0,
+      brand: { primary: "#1F4E79", soft: "#E1EAF4", primary_dark: "#9CC0E8", soft_dark: "#16263A", initials: "WG", tagline: "Independent living, with care close by", app_name: "Willow Grange Families" },
+      demo_sample: {
+        families: [
+          fam("The Okonjo family", "Apartment 3", 5, 0, "Premium", 64), fam("The Patel family", "Apartment 7", 4, 1, "Family", 58), fam("The Hughes family", "Apartment 9", 3, 0, "Family", 41),
+          fam("The Baker family", "Cottage 2", 6, 2, "Premium", 70), fam("The Doyle family", "Apartment 15", 2, 5, "Free", 12), fam("The Wright family", "Apartment 18", 4, 1, "Family", 33),
+          fam("The Clarke family", "Cottage 5", 3, 9, "Free", 25), fam("The Nowak family", "Apartment 21", 4, 0, "Family", 19), fam("The Evans family", "Apartment 4", 5, 3, "Premium", 52),
+          fam("The Ali family", "Apartment 11", 7, 0, "Family", 8), fam("The Murphy family", "Cottage 8", 3, 16, "Free", 47), fam("The Turner family", "Apartment 23", 2, 4, "Family", 6),
+          fam("The Green family", "Apartment 6", 4, 1, "Family", 29), fam("The Fletcher family", "Apartment 14", 3, 2, "Free", 3), fam("The Singh family", "Cottage 1", 5, 0, "Premium", 61),
+          fam("The Morgan family", "Apartment 19", 3, 6, "Family", 37), fam("The Reid family", "Apartment 2", 2, 23, "Free", 55),
+        ],
+        weekly: [6, 8, 9, 11, 12, 13, 14, 15], jobs_month: 131, extra_people: 0,
+      },
+      circle: care, ref: "Apartment 12", staff: U.grace,
+      updates: [
+        { kind: "event", title: "Christmas carol concert in the Garden Lounge", body: "Families very welcome. Mulled wine and mince pies from 2:30pm.", event_date: D(6), event_time: "15:00" },
+        { kind: "closure", title: "Hair salon closed", body: "Back to normal hours on Monday.", event_date: D(3), event_time: null },
+        { kind: "event", title: "Flu and COVID jabs in the Wellbeing Suite", body: "No need to book. Bring your NHS number if you have it.", event_date: D(9), event_time: "10:00" },
+        { kind: "news", title: "Christmas lunch menu is out", body: "Guests are £18.50 each. Let reception know by the 15th.", event_date: null, event_time: null },
+        { kind: "news", title: "Welcome to Willow Grange Families", body: "All our updates now come through here, alongside your family's own plans.", event_date: null, event_time: null },
+      ],
+    },
+    {
+      slug: "little-acorns", name: "Little Acorns Nursery", sector: "nursery", model: "resell", licence_pence: null, setup_fee_pence: 75000, revenue_share: 25,
+      brand: { primary: "#A4461B", soft: "#F8E5DA", primary_dark: "#F2A97E", soft_dark: "#3A2116", initials: "LA", tagline: "Growing together", app_name: "Little Acorns Families" },
+      demo_sample: {
+        families: [
+          fam("Mia Robinson", "Oak room", 4, 0, "Family", 40), fam("Noah & Isla Ahmed", "Acorn room", 5, 1, "Premium", 66), fam("Oliver Bennett", "Oak room", 3, 0, "Family", 22),
+          fam("Ava Kowalski", "Seedlings", 3, 4, "Free", 15), fam("Leo Thompson", "Out of school club", 6, 1, "Family", 51), fam("Grace Adeyemi", "Acorn room", 4, 0, "Family", 9),
+          fam("Harry Wilson", "Seedlings", 2, 12, "Free", 31), fam("Sophia Clarke", "Oak room", 5, 2, "Premium", 44), fam("Jacob Hussain", "Out of school club", 4, 0, "Family", 27),
+          fam("Freya Morris", "Acorn room", 3, 3, "Free", 5), fam("Arlo Davies", "Seedlings", 4, 1, "Family", 60), fam("Evie Shaw", "Oak room", 3, 7, "Free", 13),
+          fam("Theo Palmer", "Out of school club", 5, 0, "Family", 36), fam("Ruby & Zac Hall", "Acorn room", 6, 2, "Premium", 48), fam("Lily Chen", "Seedlings", 3, 19, "Free", 70),
+          fam("Alfie Brown", "Oak room", 4, 1, "Family", 17), fam("Poppy Walsh", "Acorn room", 2, 0, "Free", 2), fam("Max Fisher", "Out of school club", 4, 5, "Family", 39),
+          fam("Elsie Ward", "Seedlings", 3, 0, "Family", 11), fam("Oscar Price", "Oak room", 5, 2, "Premium", 57), fam("Isabella Grant", "Acorn room", 3, 9, "Free", 24),
+          fam("Jack Lewis", "Out of school club", 4, 1, "Family", 30),
+        ],
+        weekly: [9, 11, 12, 14, 15, 17, 18, 19], jobs_month: 187, extra_people: 0,
+      },
+      circle: kids, ref: "Out of school club", staff: U.sam,
+      updates: [
+        { kind: "closure", title: "Closed for staff training", body: "The nursery and out of school club are closed all day.", event_date: D(11), event_time: null },
+        { kind: "event", title: "Nativity performance", body: "Parents and grandparents welcome. Two seats per family, please.", event_date: D(8), event_time: "10:30" },
+        { kind: "event", title: "Christmas jumper day", body: "Bring £1 for our charity collection.", event_date: D(4), event_time: null },
+        { kind: "news", title: "Winter coats and wellies, please", body: "We go outside every day whatever the weather. Please label everything!", event_date: null, event_time: null },
+      ],
+    },
+  ];
+  for (const o of orgs) {
+    const { circle, ref, staff, updates, ...row } = o;
+    const { data, error } = await admin.from("organisations").upsert(row as Record<string, unknown>, { onConflict: "slug" }).select("id").single();
+    if (error || !data) throw error || new Error("organisation");
+    const id = data.id as string;
+    await admin.from("care_circles").update({ org_id: id, org_ref: ref }).eq("id", circle);
+    await admin.from("org_members").upsert({ org_id: id, user_id: staff, role: "admin" });
+    await admin.from("org_announcements").delete().eq("org_id", id);
+    await admin.from("org_announcements").insert(updates.map((u, i) => ({ ...u, org_id: id, created_by: staff, created_at: londonISO(D(-(i * 3 + 1)), "09:00") })));
+  }
 }

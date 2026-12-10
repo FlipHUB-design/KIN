@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { getCircle, getUser } from "@/lib/data";
+import PartnerMark from "@/components/PartnerMark";
+import { brandCss, type Org } from "@/lib/partners";
 
 export default async function CircleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ circle: string }> }) {
   const { circle } = await params;
@@ -11,6 +13,9 @@ export default async function CircleLayout({ children, params }: { children: Rea
     user ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("circle_id", circle).eq("user_id", user.id).is("read_at", null) : Promise.resolve({ count: 0 }),
   ]);
   const fullNav = role === "admin" || role === "family" || role === "contributor";
+  // Families who joined through a partner (care home, nursery...) see the partner's branding
+  const { data: org } = c.org_id ? await supabase.from("organisations").select("id, name, slug, brand, sector").eq("id", c.org_id).maybeSingle() : { data: null };
+  const o = org as Pick<Org, "id" | "name" | "slug" | "brand" | "sector"> | null;
   const showHelp = !(role === "supported" && c.kind === "care");
   const demo = user?.email?.endsWith("@kin-demo.example.com");
   return (
@@ -27,7 +32,16 @@ export default async function CircleLayout({ children, params }: { children: Rea
           {unread === 1 ? "1 new alert" : `${unread} new alerts`} ›
         </Link>
       )}
-      {children}
+      {o && <style>{brandCss(o.brand || {})}</style>}
+      {o && (
+        <div className="pband">
+          <PartnerMark org={o} size={34} />
+          <span className="pname">{o.brand?.app_name || o.name}</span>
+          <span className="pby">with Many Hands</span>
+        </div>
+      )}
+      <div className={o ? "branded-app" : undefined}>{children}</div>
+      {o && <p className="powered"><a href="https://joinmanyhands.com" target="_blank" rel="noopener">Powered by <b><span className="wm-many">many</span>hands</b></a> · Many hands make light work.</p>}
       {showHelp && <Link href={`/ask?c=${circle}`} className={`helpfab${fullNav ? "" : " nonav"}`} aria-label="Ask Many Hands: help with using the app" title="Ask Many Hands">?</Link>}
       {fullNav && <Nav base={`/c/${circle}`} />}
     </>

@@ -30,6 +30,7 @@ try { await db.exec(fs.readFileSync(new URL("../migrations/0007_appointment_ques
 try { await db.exec(fs.readFileSync(new URL("../migrations/0008_waitlist.sql", import.meta.url), "utf8")); } catch (e) { console.log("MIGRATION 0008 ERROR:", e.message); process.exit(1); }
 try { await db.exec(fs.readFileSync(new URL("../migrations/0009_helpful_things.sql", import.meta.url), "utf8")); } catch (e) { console.log("MIGRATION 0009 ERROR:", e.message); process.exit(1); }
 try { await db.exec(fs.readFileSync(new URL("../migrations/0010_marketing_consent.sql", import.meta.url), "utf8")); } catch (e) { console.log("MIGRATION 0010 ERROR:", e.message); process.exit(1); }
+try { await db.exec(fs.readFileSync(new URL("../migrations/0011_partners.sql", import.meta.url), "utf8")); } catch (e) { console.log("MIGRATION 0011 ERROR:", e.message); process.exit(1); }
 const U = { sarah:'00000000-0000-0000-0000-00000000000a', anthony:'00000000-0000-0000-0000-00000000000b', helen:'00000000-0000-0000-0000-00000000000c', lucy:'00000000-0000-0000-0000-00000000000d', eve:'00000000-0000-0000-0000-00000000000e' };
 for (const [n,id] of Object.entries(U)) await db.query(`insert into auth.users (id,email,raw_user_meta_data) values ($1,$2,$3)`, [id, n+'@x.test', {display_name:n}]);
 async function as(user, sql, params=[]) {
@@ -279,3 +280,24 @@ const noRow=(await db.query(`select marketing_opt_in, marketing_opt_in_at from p
 ok(noRow.marketing_opt_in===false && noRow.marketing_opt_in_at===null, "leaving the box unticked saves no");
 ok((await as(U.sarah, `update profiles set marketing_opt_in=true, marketing_opt_in_at=now() where id=$1 returning id`, [U.sarah])).rows.length===1, "people can change their own news and updates choice");
 ok((await as(U.sarah, `update profiles set marketing_opt_in=true where id=$1 returning id`, [U.anthony])).rows.length===0, "people can't change someone else's choice");
+
+// ---------------------------------------------------------------- partners (0011)
+const org = (await db.query(`insert into organisations (slug,name,sector) values ('willow-grange','Willow Grange','retirement') returning id`)).rows[0].id;
+const otherOrg = (await db.query(`insert into organisations (slug,name) values ('elsewhere','Elsewhere') returning id`)).rows[0].id;
+await db.query(`update care_circles set org_id=$1, org_ref='Flat 12' where id=$2`, [org, circle]);
+await db.query(`insert into org_members (org_id,user_id,role) values ($1,$2,'admin')`, [org, U.eve]);
+await db.query(`insert into org_announcements (org_id,title,created_by) values ($1,'Christmas carols in the lounge',$2)`, [org, U.eve]);
+ok((await as(U.sarah, `select name from organisations where id=$1`, [org])).rows.length===1, "families linked to a partner can see its name and branding");
+ok((await as(U.sarah, `select title from org_announcements where org_id=$1`, [org])).rows.length===1, "families linked to a partner see its updates");
+ok((await as(U.sarah, `select id from organisations where id=$1`, [otherOrg])).rows.length===0, "families can't see partners they aren't linked to");
+ok((await as(U.eve, `select id from care_circles`)).rows.length===0, "partner staff can't open any family's circle");
+ok((await as(U.eve, `select id from tasks`)).rows.length===0 && (await as(U.eve, `select user_id from memberships`)).rows.length===0, "partner staff can't see families' tasks or members");
+ok((await as(U.eve, `insert into org_announcements (org_id,title,created_by) values ($1,'Lunch menu',$2) returning id`, [org, U.eve])).rows.length===1, "partner staff can post updates");
+let blocked=false; try { await as(U.eve, `insert into org_announcements (org_id,title,created_by) values ($1,'Spam',$2)`, [otherOrg, U.eve]); } catch { blocked=true; }
+ok(blocked, "partner staff can't post as another partner");
+blocked=false; try { await as(U.sarah, `insert into org_announcements (org_id,title,created_by) values ($1,'Hi',$2)`, [org, U.sarah]); } catch { blocked=true; }
+ok(blocked, "families can't post partner updates");
+blocked=false; try { await as(U.sarah, `update care_circles set org_id=$1 where id=$2`, [otherOrg, circle]); } catch { blocked=true; }
+ok(blocked, "families can't attach themselves to a partner");
+ok((await as(U.sarah, `update care_circles set org_id=null where id=$1 returning id`, [circle])).rows.length===1, "families can leave a partner");
+ok((await as(U.sarah, `select title from org_announcements where org_id=$1`, [org])).rows.length===0, "after leaving, the partner's updates are no longer visible");

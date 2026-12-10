@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DEMO_ENABLED, KIDS_PICKABLE, PERSONAS, PICKABLE, ensureDemo, type Persona } from "@/lib/demo";
+import { DEMO_ENABLED, KIDS_PICKABLE, PARTNER_PICKABLE, PERSONAS, PICKABLE, ensureDemo, type Persona } from "@/lib/demo";
 import Wordmark from "@/components/Wordmark";
 import PersonLink from "./PersonLink";
 import { registerHref, signupsOpen } from "@/lib/signups";
@@ -49,6 +49,11 @@ export default async function Demo({ searchParams }: { searchParams: Promise<Rec
         <h2>The Hale family: caring for Margaret</h2>
         <p className="small muted">Margaret is 78 and lives on her own. Her daughter Sarah organises things, her sons and granddaughter help, and a cleaner and neighbour pop in.</p>
         <People list={PICKABLE} />
+      </section>
+      <section className="stack">
+        <h2>For care homes, nurseries and schools</h2>
+        <p className="small" style={{ margin: 0 }}>Partners offer Many Hands to their families under their own name and colours. See the partner&apos;s side: who&apos;s joined, sending updates to every family, and their share of the income.</p>
+        <People list={PARTNER_PICKABLE} />
       </section>
       <p className="note">Everyone here is made up, and the demo is shared with other visitors. Don&apos;t enter real personal information. The example data resets every day. Opening the demo signs you out of any real Many Hands account in this browser.</p>
       <div className="card pad stack" style={{ gap: 10 }}>
