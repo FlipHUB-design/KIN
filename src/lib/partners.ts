@@ -1,4 +1,4 @@
-export type Brand = { primary?: string; primary_dark?: string; soft?: string; soft_dark?: string; initials?: string; tagline?: string; app_name?: string };
+export type Brand = { primary?: string; primary_dark?: string; soft?: string; soft_dark?: string; initials?: string; tagline?: string; app_name?: string; icon?: string; logo_name?: string; logo_sub?: string; font?: "serif" | "rounded" };
 export type Org = {
   id: string; slug: string; name: string; sector: string; brand: Brand;
   model: "resell" | "licence"; revenue_share: number; licence_pence: number | null; setup_fee_pence: number | null;

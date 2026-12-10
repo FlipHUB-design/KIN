@@ -375,3 +375,9 @@ nav.tabs a[aria-current="page"] { color: var(--accent); }
 .seg span { display: block; text-align: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: 700 14px var(--font-display), sans-serif; cursor: pointer; }
 .seg input:checked + span { background: var(--partner, var(--accent)); border-color: var(--partner, var(--accent)); color: #fff; }
 .seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pmark svg { color: #fff; --pm-bg: var(--partner, var(--accent)); }
+.plogo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.plogo-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+.plogo-name { font: 800 1em var(--font-display), sans-serif; letter-spacing: -.02em; color: var(--partner, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plogo-name.serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: 0; }
+.plogo-sub { font: 700 1em var(--font-display), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 3px; white-space: nowrap; }

@@ -4,7 +4,7 @@ import { getUser } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { site } from "@/lib/notify";
 import { addDays, today } from "@/lib/kin";
-import PartnerMark from "@/components/PartnerMark";
+import { PartnerLogo } from "@/components/PartnerMark";
 import CopyLink from "@/app/waitlist/CopyLink";
 import { KIND_LABEL } from "@/components/PartnerUpdates";
 import { PLAN_PENCE, SECTOR, brandCss, money, type Announcement, type Org } from "@/lib/partners";
@@ -85,7 +85,7 @@ export default async function PartnerDashboard({ searchParams }: { searchParams:
           <Link href="/demo" style={{ color: "inherit", fontWeight: 700 }}>Switch person</Link>
         </div>
       )}
-      <div className="pband"><PartnerMark org={org} size={34} /><span className="pname">{org.brand?.app_name || org.name}</span><span className="pby">Partner dashboard</span></div>
+      <div className="pband"><PartnerLogo org={org} size={36} /><span className="pby">Partner dashboard</span></div>
       <main className="page partner-page">
         <div className="stack" style={{ gap: 4 }}>
           <p className="label" style={{ color: "var(--partner)" }}>{sector.label}</p>

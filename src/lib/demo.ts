@@ -578,7 +578,7 @@ async function seedPartners(admin: Admin, U: Record<Persona, string>, care: stri
   const orgs = [
     {
       slug: "willow-grange", name: "Willow Grange Retirement Village", sector: "retirement", model: "licence", licence_pence: 600, setup_fee_pence: 150000, revenue_share: 0,
-      brand: { primary: "#1F4E79", soft: "#E1EAF4", primary_dark: "#9CC0E8", soft_dark: "#16263A", initials: "WG", tagline: "Independent living, with care close by", app_name: "Willow Grange Families" },
+      brand: { primary: "#1F4E79", soft: "#E1EAF4", primary_dark: "#9CC0E8", soft_dark: "#16263A", initials: "WG", tagline: "Independent living, with care close by", app_name: "Willow Grange Families", icon: "willow", logo_name: "Willow Grange", logo_sub: "Retirement Village", font: "serif" },
       demo_sample: {
         families: [
           fam("The Okonjo family", "Apartment 3", 5, 0, "Premium", 64), fam("The Patel family", "Apartment 7", 4, 1, "Family", 58), fam("The Hughes family", "Apartment 9", 3, 0, "Family", 41),
@@ -601,7 +601,7 @@ async function seedPartners(admin: Admin, U: Record<Persona, string>, care: stri
     },
     {
       slug: "little-acorns", name: "Little Acorns Nursery", sector: "nursery", model: "resell", licence_pence: null, setup_fee_pence: 75000, revenue_share: 25,
-      brand: { primary: "#A4461B", soft: "#F8E5DA", primary_dark: "#F2A97E", soft_dark: "#3A2116", initials: "LA", tagline: "Growing together", app_name: "Little Acorns Families" },
+      brand: { primary: "#A4461B", soft: "#F8E5DA", primary_dark: "#F2A97E", soft_dark: "#3A2116", initials: "LA", tagline: "Growing together", app_name: "Little Acorns Families", icon: "acorn", logo_name: "Little Acorns", logo_sub: "Nursery & Out of School Club", font: "rounded" },
       demo_sample: {
         families: [
           fam("Mia Robinson", "Oak room", 4, 0, "Family", 40), fam("Noah & Isla Ahmed", "Acorn room", 5, 1, "Premium", 66), fam("Oliver Bennett", "Oak room", 3, 0, "Family", 22),

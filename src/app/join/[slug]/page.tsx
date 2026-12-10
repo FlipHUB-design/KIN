@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import PartnerMark from "@/components/PartnerMark";
+import { PartnerLogo } from "@/components/PartnerMark";
 import { signupsOpen } from "@/lib/signups";
-import { SECTOR, brandCss, type Org } from "@/lib/partners";
+import { brandCss, type Org } from "@/lib/partners";
 
 type Pub = Pick<Org, "id" | "slug" | "name" | "sector" | "brand">;
 async function load(slug: string): Promise<Pub | null> {
@@ -44,7 +44,7 @@ export default async function Join({ params }: { params: Promise<{ slug: string 
     <>
       <style>{brandCss(o.brand || {})}</style>
       <main className="page" style={{ gap: 26, paddingBottom: 40 }}>
-        <div className="row" style={{ gap: 12 }}><PartnerMark org={o} size={52} /><div><b style={{ font: "800 22px var(--font-display), sans-serif" }}>{o.name}</b><p className="muted" style={{ margin: 0 }}>{SECTOR[o.sector]?.label}</p></div></div>
+        <PartnerLogo org={o} size={56} />
         <section className="stack" style={{ gap: 12 }}>
           <p className="label" style={{ color: "var(--partner)" }}>For {o.name} families</p>
           <h1 style={{ fontSize: 38, lineHeight: 1.1 }}>{o.brand?.app_name ? `Welcome to ${o.brand.app_name}` : "Your family's shared app, from us"}</h1>

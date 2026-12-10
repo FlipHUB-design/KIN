@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { getCircle, getUser } from "@/lib/data";
-import PartnerMark from "@/components/PartnerMark";
+import { PartnerLogo } from "@/components/PartnerMark";
 import { brandCss, type Org } from "@/lib/partners";
 
 export default async function CircleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ circle: string }> }) {
@@ -35,8 +35,7 @@ export default async function CircleLayout({ children, params }: { children: Rea
       {o && <style>{brandCss(o.brand || {})}</style>}
       {o && (
         <div className="pband">
-          <PartnerMark org={o} size={34} />
-          <span className="pname">{o.brand?.app_name || o.name}</span>
+          <PartnerLogo org={o} size={36} />
           <span className="pby">with Many Hands</span>
         </div>
       )}
