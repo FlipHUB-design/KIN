@@ -39,9 +39,9 @@ export async function updateSession(request: NextRequest) {
       },
     }
   );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes the session if needed and checks the token's signature here, without a trip to the sign-in server
+  const { data: claims } = await supabase.auth.getClaims();
+  const user = claims?.claims?.sub ? claims.claims : null;
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

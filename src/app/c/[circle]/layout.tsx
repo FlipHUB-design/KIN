@@ -14,8 +14,8 @@ export default async function CircleLayout({ children, params }: { children: Rea
   ]);
   const fullNav = role === "admin" || role === "family" || role === "contributor";
   // Families who joined through a partner (care home, nursery...) see the partner's branding
-  const { data: org } = c.org_id && (await partnerShown(c)) ? await supabase.from("organisations").select("id, name, slug, brand, sector").eq("id", c.org_id).maybeSingle() : { data: null };
-  const o = org as Pick<Org, "id" | "name" | "slug" | "brand" | "sector"> | null;
+  // Families who joined through a partner (care home, nursery...) see the partner's branding (loaded with the circle)
+  const o = c.organisations && (await partnerShown(c)) ? (c.organisations as unknown as Pick<Org, "id" | "name" | "slug" | "brand" | "sector">) : null;
   const showHelp = !(role === "supported" && c.kind === "care");
   const demo = user?.email?.endsWith("@kin-demo.example.com");
   return (

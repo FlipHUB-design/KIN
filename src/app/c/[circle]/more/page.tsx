@@ -9,7 +9,7 @@ import { helpfulOn } from "@/lib/helpful-server";
 
 export default async function More({ params }: { params: Promise<{ circle: string }> }) {
   const { circle: id } = await params;
-  const { circle, role, me, supabase } = await getCircle(id);
+  const { circle, role, me } = await getCircle(id);
   const kids = circle.kind === "children";
   const parent = canEdit(role);
   const helpful = parent && (await helpfulOn());
@@ -65,8 +65,7 @@ export default async function More({ params }: { params: Promise<{ circle: strin
       ["audit", "Access log", "Access changes, personal details and document views", role === "admin"],
     ]],
   ];
-  const { data: pdata } = circle.org_id && (await partnerShown(circle)) ? await supabase.from("organisations").select("name, brand").eq("id", circle.org_id).maybeSingle() : { data: null };
-  const partner = pdata as Pick<Org, "name" | "brand"> | null;
+  const partner = circle.organisations && (await partnerShown(circle)) ? (circle.organisations as unknown as Pick<Org, "name" | "brand">) : null;
   const href = (k: string) => (k.startsWith("../") ? `/c/${id}/${k.slice(3)}` : `/c/${id}/more/${k}`);
   const Row = ({ k, l, s }: { k: string; l: string; s: string }) => (
     <Link href={k.startsWith("/") ? k : href(k)} className="item"><span className="main"><span className="t">{l}</span><span className="s">{s}</span></span><span className="muted">›</span></Link>

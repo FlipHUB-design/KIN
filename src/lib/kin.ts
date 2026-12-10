@@ -9,6 +9,8 @@ export type Circle = {
   id: string;
   org_id?: string | null;
   org_ref?: string | null;
+  /** The family's partner (care home, nursery...), loaded with the circle */
+  organisations?: { id: string; name: string; slug: string; brand: Record<string, unknown>; sector: string } | null;
   person_name: string;
   preferred_name: string;
   checkin_by: string | null;
