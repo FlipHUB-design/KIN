@@ -60,6 +60,7 @@ export default async function PartnerDashboard({ searchParams }: { searchParams:
   }
   const s = org.demo_sample;
   if (s) {
+    for (const f of s.families) people += f.people;
     for (const f of s.families) fams.push({ name: f.name, ref: f.ref, people: f.people, activeDaysAgo: f.active_days_ago, plan: org.model === "licence" ? "Included" : f.plan, joinedDaysAgo: f.joined_days_ago });
     people += s.extra_people; jobs += s.jobs_month;
   }
