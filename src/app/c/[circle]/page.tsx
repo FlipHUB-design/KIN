@@ -32,19 +32,20 @@ type Ctx = Awaited<ReturnType<typeof getCircle>>;
 async function load(ctx: Ctx) {
   const { supabase, circle } = ctx;
   const t = today();
-  const [tasks, appts, checkins, activity, circles] = await Promise.all([
+  const money_ = canEdit(ctx.role);
+  const none = Promise.resolve({ data: null });
+  // Everything the home page needs, fetched at the same time
+  const [tasks, appts, checkins, activity, circles, { data: ex }, { data: st }] = await Promise.all([
     supabase.from("tasks").select("*").eq("circle_id", circle.id).in("status", ["open", "accepted"]).order("due_date"),
     supabase.from("appointments").select("*").eq("circle_id", circle.id).gte("date", t).lte("date", addDays(t, 14)).order("date").order("time"),
     supabase.from("checkins").select("*").eq("circle_id", circle.id).gte("checked_in_at", addDays(t, -2)).order("checked_in_at", { ascending: false }),
     supabase.from("activity").select("*").eq("circle_id", circle.id).order("created_at", { ascending: false }).limit(6),
     supabase.from("memberships").select("care_circles(id, preferred_name)").eq("user_id", ctx.user.id).eq("status", "active"),
+    money_ ? supabase.from("expenses").select("*").eq("circle_id", circle.id) : none,
+    money_ ? supabase.from("settlements").select("*").eq("circle_id", circle.id) : none,
   ]);
   let owed = "";
-  if (canEdit(ctx.role)) {
-    const [{ data: ex }, { data: st }] = await Promise.all([
-      supabase.from("expenses").select("*").eq("circle_id", circle.id),
-      supabase.from("settlements").select("*").eq("circle_id", circle.id),
-    ]);
+  if (money_) {
     const v = balances((ex || []) as Expense[], (st || []) as Settlement[])[ctx.user.id] || 0;
     owed = v > 0 ? `you're owed ${money(v)}` : v < 0 ? `you owe ${money(-v)}` : "";
   }
@@ -69,15 +70,16 @@ function dayRows(date: string, tasks: Task[], appts: Appointment[], ctx: Ctx, ba
 async function FamilyHome({ ctx, sp }: { ctx: Ctx; sp: Record<string, string> }) {
   const { circle, members, nameOf, role, user, supabase } = ctx;
   const base = `/c/${circle.id}`;
-  const d = await load(ctx);
   const t = today();
-  const s = circleStatus({ circle, tasks: d.tasks, appts: d.appts, checkins: d.checkins, dismissedToday: circle.checkin_dismissed_on === t });
-  // Family support: rota gaps, repeat prescriptions and wellbeing
   const inner = role === "admin" || role === "family";
-  const [{ data: meds }, { data: moods }] = inner ? await Promise.all([
+  // Medication and wellbeing load alongside everything else, not after it
+  const extraP = inner ? Promise.all([
     supabase.from("medications").select("name, next_order").eq("circle_id", circle.id).eq("active", true).not("next_order", "is", null).lte("next_order", addDays(t, 3)),
     supabase.from("wellbeing_entries").select("mood, note, created_at, user_id").eq("circle_id", circle.id).gte("created_at", addDays(t, -28)),
-  ]) : [{ data: null }, { data: null }];
+  ]) : Promise.resolve([{ data: null }, { data: null }] as const);
+  const [d, [{ data: meds }, { data: moods }]] = await Promise.all([load(ctx), extraP]);
+  const s = circleStatus({ circle, tasks: d.tasks, appts: d.appts, checkins: d.checkins, dismissedToday: circle.checkin_dismissed_on === t });
+  // Family support: rota gaps, repeat prescriptions and wellbeing
   const rotaGaps = (circle.visit_days || []).length ? gaps(rota({ visitDays: circle.visit_days || [], tasks: d.tasks, checkins: d.checkins, days: 7 })) : [];
   const mood = trend((moods || []) as Entry[]);
   const extra: string[] = [

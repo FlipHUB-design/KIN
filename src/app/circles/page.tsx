@@ -16,6 +16,7 @@ export default async function Circles() {
   if (circles.length === 1) redirect(`/c/${circles[0].circle.id}`);
   const ids = circles.map((c) => c.circle.id);
   const since = addDays(today(), -1);
+  const meP = supabase.from("profiles").select("display_name").eq("id", user.id).single();
   const [{ data: tasks }, { data: appts }, { data: checkins }] = ids.length
     ? await Promise.all([
         supabase.from("tasks").select("*").in("circle_id", ids).in("status", ["open", "accepted"]),
@@ -23,7 +24,7 @@ export default async function Circles() {
         supabase.from("checkins").select("*").in("circle_id", ids).gte("checked_in_at", since),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
-  const { data: me } = await supabase.from("profiles").select("display_name").eq("id", user.id).single();
+  const { data: me } = await meP;
 
   return (
     <main className="page">

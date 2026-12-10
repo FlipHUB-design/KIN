@@ -89,8 +89,7 @@ export async function KidsFamilyHome({ ctx, sp }: { ctx: Ctx; sp: Record<string,
   const base = `/c/${circle.id}`;
   const t = today();
   const parent = canEdit(role);
-  const fam = await loadFamily(supabase, circle.id, { days: 30 });
-  const kids = fam.children;
+  const famP = loadFamily(supabase, circle.id, { days: 30 });
   const [tasksR, apptsR, actR, circlesR, reqR, expR, setR, agR] = await Promise.all([
     supabase.from("tasks").select("*").eq("circle_id", circle.id).in("status", ["open", "accepted"]).order("due_date"),
     supabase.from("appointments").select("*").eq("circle_id", circle.id).lte("date", addDays(t, 14)).or(`date.gte.${addDays(t, -30)},end_date.gte.${t}`).order("date").order("time"),
@@ -101,6 +100,8 @@ export async function KidsFamilyHome({ ctx, sp }: { ctx: Ctx; sp: Record<string,
     parent ? supabase.from("settlements").select("*").eq("circle_id", circle.id) : Promise.resolve({ data: [] }),
     parent ? supabase.from("agreements").select("*").eq("circle_id", circle.id).eq("status", "proposed") : Promise.resolve({ data: [] }),
   ]);
+  const fam = await famP;
+  const kids = fam.children;
   const tasks = (tasksR.data || []) as Task[];
   const appts = ((apptsR.data || []) as Appointment[]).filter((a) => (a.end_date || a.date) >= t);
   const changes = (reqR.data || []) as ScheduleChange[];
@@ -245,7 +246,7 @@ export async function KidsHelperHome({ ctx, sp }: { ctx: Ctx; sp: Record<string,
   const { supabase, circle, user, members } = ctx;
   const base = `/c/${circle.id}`;
   const t = today();
-  const fam = await loadFamily(supabase, circle.id, { from: t, days: 8 });
+  const famP = loadFamily(supabase, circle.id, { from: t, days: 8 });
   const [{ data: tasks }, { data: open }, { data: appts }, { data: rules }, { data: contacts }] = await Promise.all([
     supabase.from("tasks").select("*").eq("circle_id", circle.id).eq("assignee", user.id).in("status", ["open", "accepted"]).order("due_date").limit(12),
     supabase.from("checkins").select("*").eq("circle_id", circle.id).eq("user_id", user.id).is("checked_out_at", null).order("checked_in_at", { ascending: false }).limit(1).maybeSingle(),
@@ -253,6 +254,7 @@ export async function KidsHelperHome({ ctx, sp }: { ctx: Ctx; sp: Record<string,
     supabase.from("agreements").select("*").eq("circle_id", circle.id).eq("status", "agreed"),
     supabase.from("contacts").select("*").eq("circle_id", circle.id).order("category"),
   ]);
+  const fam = await famP;
   const parents = members.filter((m) => ["admin", "family"].includes(m.role) && m.status === "active");
   const me = members.find((m) => m.user_id === user.id);
   const kids = fam.children;
