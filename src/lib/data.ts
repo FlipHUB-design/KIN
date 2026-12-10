@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Circle, Member, Role } from "@/lib/kin";
@@ -31,4 +32,15 @@ export const getCircle = cache(async (circleId: string) => {
     return (list.find((m) => m.user_id === id)?.profiles?.display_name || "Someone").split(" ")[0];
   };
   return { supabase, user, circle: circle as Circle, role: me.role as Role, me, members: list, nameOf };
+});
+
+/**
+ * Whether to show a family's partner branding (care home, nursery...). Real families always see it.
+ * The shared demo shows plain Many Hands unless the visitor chose the partner (B2B) demo.
+ */
+export const partnerShown = cache(async (c: Pick<Circle, "org_id">) => {
+  if (!c.org_id) return false;
+  const { user } = await getUser();
+  if (!user?.email?.endsWith("@kin-demo.example.com")) return true;
+  return (await cookies()).get("demo_view")?.value === "b2b";
 });

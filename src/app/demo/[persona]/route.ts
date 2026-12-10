@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DEMO_ENABLED, PERSONAS, demoEmail, ensureDemo, isKidsPersona, isPartnerPersona, type Persona } from "@/lib/demo";
@@ -28,6 +29,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ pers
   await supabase.auth.signOut({ scope: "local" });
   const v = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: data.properties.hashed_token });
   if (v.error) return fail("Couldn't sign you in to the demo.");
+  // Family demo (plain Many Hands) or partner demo (families see their care home's or nursery's branding)
+  const view = isPartnerPersona(persona as Persona) || req.nextUrl.searchParams.get("view") === "b2b" ? "b2b" : "b2c";
+  (await cookies()).set("demo_view", view, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 });
   if (isPartnerPersona(persona as Persona)) return NextResponse.redirect(new URL(`/partner`, req.url));
   return NextResponse.redirect(new URL(`/c/${isKidsPersona(persona as Persona) ? circles.kids : circles.care}`, req.url));
 }

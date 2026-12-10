@@ -82,7 +82,7 @@ export default async function PartnerDashboard({ searchParams }: { searchParams:
       {demo && (
         <div style={{ background: "var(--ink)", color: "var(--bg)", fontSize: 14, padding: "8px 16px", display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
           <span>Demo: you&apos;re a manager at {org.name}. Everything here is made up.</span>
-          <Link href="/demo" style={{ color: "inherit", fontWeight: 700 }}>Switch person</Link>
+          <Link href="/demo?path=partners" style={{ color: "inherit", fontWeight: 700 }}>Switch person</Link>
         </div>
       )}
       <div className="pband"><PartnerLogo org={org} size={36} /><span className="pby">Partner dashboard</span></div>
@@ -176,7 +176,7 @@ export default async function PartnerDashboard({ searchParams }: { searchParams:
           <CopyLink url={joinUrl} />
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <Link href={`/join/${org.slug}`} className="btn">See your welcome page</Link>
-            {demo && <Link href={org.sector === "nursery" ? "/demo/leah" : "/demo/sarah"} className="btn">See it as a family</Link>}
+            {demo && <Link href={org.sector === "nursery" ? "/demo/leah?view=b2b" : "/demo/sarah?view=b2b"} className="btn">See it as a family</Link>}
           </div>
         </section>
       </main>

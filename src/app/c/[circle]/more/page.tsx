@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PartnerMark from "@/components/PartnerMark";
+import { partnerShown } from "@/lib/data";
 import type { Org } from "@/lib/partners";
 import { getCircle } from "@/lib/data";
 import { canEdit, isInner } from "@/lib/kin";
@@ -64,7 +65,7 @@ export default async function More({ params }: { params: Promise<{ circle: strin
       ["audit", "Access log", "Access changes, personal details and document views", role === "admin"],
     ]],
   ];
-  const { data: pdata } = circle.org_id ? await supabase.from("organisations").select("name, brand").eq("id", circle.org_id).maybeSingle() : { data: null };
+  const { data: pdata } = circle.org_id && (await partnerShown(circle)) ? await supabase.from("organisations").select("name, brand").eq("id", circle.org_id).maybeSingle() : { data: null };
   const partner = pdata as Pick<Org, "name" | "brand"> | null;
   const href = (k: string) => (k.startsWith("../") ? `/c/${id}/${k.slice(3)}` : `/c/${id}/more/${k}`);
   const Row = ({ k, l, s }: { k: string; l: string; s: string }) => (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
-import { getCircle, getUser } from "@/lib/data";
+import { getCircle, getUser, partnerShown } from "@/lib/data";
 import { PartnerLogo } from "@/components/PartnerMark";
 import { brandCss, type Org } from "@/lib/partners";
 
@@ -14,7 +14,7 @@ export default async function CircleLayout({ children, params }: { children: Rea
   ]);
   const fullNav = role === "admin" || role === "family" || role === "contributor";
   // Families who joined through a partner (care home, nursery...) see the partner's branding
-  const { data: org } = c.org_id ? await supabase.from("organisations").select("id, name, slug, brand, sector").eq("id", c.org_id).maybeSingle() : { data: null };
+  const { data: org } = c.org_id && (await partnerShown(c)) ? await supabase.from("organisations").select("id, name, slug, brand, sector").eq("id", c.org_id).maybeSingle() : { data: null };
   const o = org as Pick<Org, "id" | "name" | "slug" | "brand" | "sector"> | null;
   const showHelp = !(role === "supported" && c.kind === "care");
   const demo = user?.email?.endsWith("@kin-demo.example.com");
@@ -23,7 +23,7 @@ export default async function CircleLayout({ children, params }: { children: Rea
       {demo && (
         <div style={{ background: "var(--ink)", color: "var(--bg)", fontSize: 14, padding: "8px 16px", display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
           <span>Demo: you&apos;re {me.profiles?.display_name}. Everything here is made up.</span>
-          <Link href="/demo" style={{ color: "inherit", fontWeight: 700 }}>Switch person</Link>
+          <Link href={`/demo?path=${o ? "partners" : "families"}`} style={{ color: "inherit", fontWeight: 700 }}>Switch person</Link>
         </div>
       )}
       {!!unread && (

@@ -383,3 +383,8 @@ nav.tabs a[aria-current="page"] { color: var(--accent); }
 .plogo-sub { font: 700 1em var(--font-display), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 3px; white-space: nowrap; }
 .pband .pby { white-space: nowrap; }
 @media (max-width: 420px) { .pband .pby { display: none; } }
+.demo-choice { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; }
+.demo-choice:hover { border-color: var(--accent); }
+.demo-choice .dc-t { font: 800 22px/1.2 var(--font-display), sans-serif; }
+.demo-choice .dc-s { color: var(--muted); }
+.demo-choice .btn { align-self: flex-start; margin-top: 6px; }

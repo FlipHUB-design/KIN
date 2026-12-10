@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PartnerUpdates from "@/components/PartnerUpdates";
+import { partnerShown } from "@/lib/data";
 import type { getCircle } from "@/lib/data";
 import HomeLogo from "@/components/HomeLogo";
 import { loadFamily, type Family } from "@/lib/family";
@@ -144,7 +145,7 @@ export async function KidsFamilyHome({ ctx, sp }: { ctx: Ctx; sp: Record<string,
   const me = members.find((m) => m.user_id === user.id);
   const label = kidsLabel(kids);
 
-  const partnerBlock = circle.org_id ? <PartnerUpdates supabase={supabase} orgId={circle.org_id} base={`/c/${circle.id}`} /> : null;
+  const partnerBlock = circle.org_id && (await partnerShown(circle)) ? <PartnerUpdates supabase={supabase} orgId={circle.org_id} base={`/c/${circle.id}`} /> : null;
   return (
     <main className="page">
       <Header title={circle.person_name} sub={`${label} · ${longDate(t)}`} initial={(me?.profiles?.display_name || "?")[0]} />
